@@ -15,7 +15,7 @@ is stored in `LoginAttempt`. Those rows hold IP addresses, so delete old ones wi
 - **`StalePasswordCleaner`** removes password hashes you do not want in a stolen database:
   1. weak hashes: any `PasswordEncryption` not in `allowed_algorithms` (default `blowfish`), and weak rows in `MemberPassword`;
   2. stale hashes: no successful login for `inactive_after` (default `-24 months`), CMS users `inactive_after_cms`
-     (default `-6 months`). CMS = groups (and child groups) with `CMS_ACCESS*` or one of `cms_permission_codes`
+     (default `-6 months`). Set either to an empty string to switch that group off (e.g. only clear CMS users). CMS = groups (and child groups) with `CMS_ACCESS*` or one of `cms_permission_codes`
      (default `ADMIN`; add your own, e.g. a shop admin code).
   Last activity = latest of: newest successful `LoginAttempt`, `Member.Created`, newest `MemberPassword`.
   The password, salt and (for stale members) password history are cleared; nothing else. The member logs in with a

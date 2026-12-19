@@ -61,10 +61,13 @@ class StalePasswordCleaner
 
     /**
      * strtotime() strings. Passwords of members with no login since then are cleared.
-     * A broken value never means "now" (that would clear everyone).
+     * A broken value never means "now" (that would clear everyone). An empty string switches the rule off.
      */
     private static string $inactive_after = '-24 months';
 
+    /**
+     * Same, for CMS users. An empty string for either period switches that group off.
+     */
     private static string $inactive_after_cms = '-6 months';
 
     /**
@@ -207,7 +210,13 @@ class StalePasswordCleaner
     private function clearInactiveGroup(bool $cms, array $cmsMemberIDs, string $oldestAttempt): void
     {
         $label = $cms ? 'CMS users' : 'Members';
-        $rule = (string) $this->config()->get($cms ? 'inactive_after_cms' : 'inactive_after');
+        $rule = trim((string) $this->config()->get($cms ? 'inactive_after_cms' : 'inactive_after'));
+        if ('' === $rule) {
+            // an empty period switches this group off (e.g. only clear passwords of CMS users)
+            $this->messages[] = sprintf('%s: inactive passwords are not cleared (the period is empty).', $label);
+
+            return;
+        }
         $cutOff = $this->getCutOff($rule);
         if ($oldestAttempt > $cutOff) {
             $this->messages[] = sprintf(
