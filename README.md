@@ -1,26 +1,20 @@
 # Security Basics
 
-[![Build Status](https://travis-ci.org/sunnysideup/silverstripe-security-basics.svg?branch=master)](https://travis-ci.org/sunnysideup/silverstripe-security-basics)
-[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/sunnysideup/silverstripe-security-basics/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/sunnysideup/silverstripe-security-basics/?branch=master)
-[![codecov.io](https://codecov.io/github/sunnysideup/silverstripe-security-basics/coverage.svg?branch=master)](https://codecov.io/github/sunnysideup/silverstripe-security-basics?branch=master)
+Sensible security defaults for Silverstripe sites. Install it and most of it works without any config.
 
-[![Latest Stable Version](https://poser.pugx.org/sunnysideup/security-basics/version)](https://packagist.org/packages/sunnysideup/security-basics)
-[![License](https://poser.pugx.org/sunnysideup/security-basics/license)](https://packagist.org/packages/sunnysideup/security-basics)
-[![Monthly Downloads](https://poser.pugx.org/sunnysideup/security-basics/d/monthly)](https://packagist.org/packages/sunnysideup/security-basics)
+| What | Where |
+|---|---|
+| Stronger password rules (NZISM-style), forced SSL on live and test, secure session cookie | `_config/security.yml` |
+| Bcrypt cost 12 for new hashes, old hashes upgraded when someone logs in | `BlowfishRehashEncryptor`, `_config/stale-passwords.yml` |
+| Removes weak and stale password hashes (so a stolen database is less useful) | `StalePasswordCleaner`, `StalePasswordsMemberExtension` |
+| Every login attempt recorded | `_config/login-recording.yml` |
+| Removes leftover "Default Admin" members on dev/build | `DefaultAdminCleaner`, `CleanDefaultAdminMemberExtension` |
+| Gate for non-live sites (`SS_ALLOW_AS_DEV_SITE`) and environment checks for MFA / hybrid sessions | `_config.php` |
+| Security headers and CSP defaults (needs `firesphere/cspheaders`) | `_config/csp.yml` |
 
 ## Documentation
 
 -   [Developer Docs](docs/en/INDEX.md)
--   [User Guide](docs/en/userguide.md)
--   [API Docs](http://docs.ssmods.com/sunnysideup/security-basics/classes.xhtml)
-
-## Requirements
-
-See [composer.json](composer.json) for details.
-
-### Suggested modules
-
-See [composer.json](composer.json) for details.
 
 ## Installation
 
@@ -28,18 +22,8 @@ See [composer.json](composer.json) for details.
 composer require sunnysideup/security-basics
 ```
 
-### Configuration
-
-In the `_config` folder you will find the `security-basics.yml.example`
-file that shows options for the configuration of this module.
-
-We recommend that you:
-
-1. copy these `security-basics.yml.example` files into your
-   `app/_config` folder (where available - otherwise search for `private static $` in the module to see what can be configured)
-2. remove the .example extension,
-3. delete the lines you do not care about, and
-4. adjust the configurations that you would like to use.
+Every default is a normal Silverstripe config setting. Override it in `app/_config`.
+To see what can be configured, search the module for `private static`.
 
 ## Contributing
 
@@ -50,12 +34,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 
 You can pay us to create an improved / adapted version of this module for your own projects.
 Please contact us if you like to find out more: [www.sunnysideup.co.nz](https://www.sunnysideup.co.nz).
-For example, we can write tests for this module.
 
 ## Author
 
 Sunny Side Up Ltd.
-
-## Looking for Silverstripe Modules?
-
-To find other modules, please visit [ssmods.com](https://ssmods.com/).

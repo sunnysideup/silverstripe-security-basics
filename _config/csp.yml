@@ -1,0 +1,54 @@
+---
+Name: security-basics-csp-headers
+After:
+  - "#CSPHeaders"
+---
+# Needs firesphere/silverstripe-cspheaders. This config does nothing without it.
+# refresh calculated SRI values on dev/build
+Firesphere\CSPHeaders\Models\SRI:
+  clear_sri_on_build: true
+
+Firesphere\CSPHeaders\View\CSPBackend:
+  # SubResource Integrity
+  jsSRI: true
+  cssSRI: true
+
+  useNonce: true
+
+  headers:
+    referrer-policy: strict-origin-when-cross-origin
+    x-xss-protection: 1; mode=block
+    x-content-type-options: nosniff
+    cross-origin-opener-policy: same-origin-allow-popups
+
+  upgrade-insecure-requests: true
+  HSTS:
+    enabled: true
+    max-age: 31536000
+    include_subdomains: true
+
+  # The Content-Security-Policy itself is off by default: every site needs its own list of allowed hosts.
+  # Switch it on in the project, e.g.:
+  #
+  # csp_config:
+  #   enabled: true
+  #   report-only: true
+  # script-src:
+  #   self: true
+  #   allow:
+  #     - 'www.googletagmanager.com'
+  # report-uri: 'https://example.invalid/csp-report'
+  csp_config:
+    enabled: false
+    report-only: false
+
+---
+Name: security-basics-csp-headers-dev
+Only:
+  environment: "dev"
+After: "*"
+---
+Firesphere\CSPHeaders\View\CSPBackend:
+  upgrade-insecure-requests: false
+  csp_config:
+    report-only: true

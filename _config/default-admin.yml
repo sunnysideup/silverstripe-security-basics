@@ -1,0 +1,6 @@
+---
+Name: security-basics-clean-default-admin
+---
+SilverStripe\Security\Member:
+  extensions:
+    - Sunnysideup\SecurityBasics\Extensions\CleanDefaultAdminMemberExtension

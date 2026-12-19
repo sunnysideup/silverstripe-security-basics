@@ -1,30 +1,39 @@
 {
   "name": "sunnysideup/security-basics",
-  "description": "Adds additional security to the Silverstripe Framework",
+  "description": "Sensible security defaults for Silverstripe: password strength, forced SSL, stronger and cleaned-up password hashes, login recording, MFA and a gate for non-live sites",
   "type": "silverstripe-vendormodule",
   "keywords": [
+    "silverstripe",
     "security",
     "login",
-    "log-in",
-    "ban",
+    "passwords",
     "stale",
-    "remove",
-    "not too many attempts"
+    "mfa",
+    "csp"
   ],
   "license": "BSD-3-Clause",
   "require": {
-    "silverstripe/framework": "^5.0"  
+    "php": ">=8.3",
+    "silverstripe/framework": "^5.0",
+    "silverstripe/hybridsessions": "^3",
+    "silverstripe/mfa": "^5.0",
+    "silverstripe/totp-authenticator": "^5.0",
+    "silverstripe/securityreport": "*",
+    "paragonie/constant_time_encoding": "^2 || ^3"
   },
   "require-dev": {},
+  "suggest": {
+    "firesphere/cspheaders": "Security headers and Content Security Policy, configured in _config/csp.yml"
+  },
   "autoload": {
     "psr-4": {
       "Sunnysideup\\SecurityBasics\\": "src/"
     }
   },
-  "extra": {
-    "expose": [
-      "client/dist"
-    ]
+  "autoload-dev": {
+    "psr-4": {
+      "Sunnysideup\\SecurityBasics\\Tests\\": "tests/php/"
+    }
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
