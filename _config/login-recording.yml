@@ -4,9 +4,6 @@ Name: security-basics-login-recording
 # Record every login attempt (password and one-time-code) in LoginAttempt.
 # Other code (e.g. an inactive-password clean-up) can rely on this as the login record,
 # instead of it being switched on by accident via the lock-out setting.
+# The lock-out itself is left at the core defaults (10 failed attempts, 15 minutes). Do not make it weaker.
 SilverStripe\Security\Security:
   login_recording: true
-
-SilverStripe\Security\Member:
-  lock_out_after_incorrect_logins: 15
-  lock_out_delay_mins: 5

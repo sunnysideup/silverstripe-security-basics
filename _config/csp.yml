@@ -17,7 +17,8 @@ Firesphere\CSPHeaders\View\CSPBackend:
 
   headers:
     referrer-policy: strict-origin-when-cross-origin
-    x-xss-protection: 1; mode=block
+    # "0" switches the old browser XSS filter off: it is deprecated and can itself be abused (OWASP advice).
+    x-xss-protection: '0'
     x-content-type-options: nosniff
     cross-origin-opener-policy: same-origin-allow-popups
 
@@ -25,7 +26,8 @@ Firesphere\CSPHeaders\View\CSPBackend:
   HSTS:
     enabled: true
     max-age: 31536000
-    include_subdomains: true
+    # Switch include_subdomains on only when every subdomain is served over https: browsers refuse http for all of them.
+    include_subdomains: false
 
   # The Content-Security-Policy itself is off by default: every site needs its own list of allowed hosts.
   # Switch it on in the project, e.g.:

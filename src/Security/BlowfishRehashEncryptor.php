@@ -45,8 +45,15 @@ class BlowfishRehashEncryptor extends PasswordEncryptor_Blowfish
     public function check($hash, $password, $salt = null, $member = null)
     {
         $valid = parent::check($hash, $password, $salt, $member);
-        if ($valid && $member instanceof Member && $this->shouldRehash((string) $hash)) {
-            $this->rehash($member, (string) $password);
+        // Only the member's CURRENT hash is upgraded. Core also passes the member in when it checks the password
+        // history (MemberPassword::checkPassword): upgrading then would put an OLD password on the member.
+        if (
+            $valid
+            && $member instanceof Member
+            && (string) $hash === (string) $member->Password
+            && $this->shouldRehash((string) $hash)
+        ) {
+            $this->rehash($member, (string) $password, (string) $hash);
         }
 
         return $valid;
@@ -70,8 +77,11 @@ class BlowfishRehashEncryptor extends PasswordEncryptor_Blowfish
      * (an old password may not meet new rules), send the "your password changed" email and log the change.
      * The Member object in memory is left alone, so a later write() does not hash the hash again.
      * A failure here must never stop the login.
+     *
+     * The update only happens if the stored hash is still the one that was just checked, so it can never
+     * overwrite a password that has changed in the meantime.
      */
-    private function rehash(Member $member, string $password): void
+    private function rehash(Member $member, string $password, string $oldHash): void
     {
         if (! $member->exists() || '' === $password) {
             return;
@@ -80,12 +90,12 @@ class BlowfishRehashEncryptor extends PasswordEncryptor_Blowfish
             $salt = $this->salt($password, $member);
             $hash = $this->encrypt($password, $salt, $member);
             DB::prepared_query(
-                'UPDATE "Member" SET "Password" = ?, "Salt" = ? WHERE "ID" = ?',
-                [$hash, $salt, (int) $member->ID]
+                'UPDATE "Member" SET "Password" = ?, "Salt" = ? WHERE "ID" = ? AND "Password" = ?',
+                [$hash, $salt, (int) $member->ID, $oldHash]
             );
         } catch (\Throwable $throwable) {
             Injector::inst()->get(LoggerInterface::class)->warning(
-                'Could not upgrade the password hash of member #' . (int) $member->ID . ': ' . $throwable->getMessage()
+                'Could not upgrade the password hash of member #' . (int) $member->ID . ' (' . $throwable::class . ')'
             );
         }
     }

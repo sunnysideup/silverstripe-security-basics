@@ -1,3 +1,8 @@
 en:
+  # The same text for a wrong password and for an account without a password (cleared by StalePasswordCleaner),
+  # so the login form does not show which email addresses have an account.
   SilverStripe\Security\MemberAuthenticator\MemberAuthenticator:
-    NoPassword: 'There is no password on this account. For security, passwords are removed when an account has not been used for a long time. Please use "I''ve lost my password" to set a new one, or log in with a one-time code.'
+    ERRORWRONGCRED: 'The provided details don''t seem to be correct. Please try again. If you have not logged in for a long time, use "I''ve lost my password" to set a new one, or log in with a one-time code.'
+    NoPassword: 'The provided details don''t seem to be correct. Please try again. If you have not logged in for a long time, use "I''ve lost my password" to set a new one, or log in with a one-time code.'
+  SilverStripe\Security\Member:
+    ERRORWRONGCRED: 'The provided details don''t seem to be correct. Please try again. If you have not logged in for a long time, use "I''ve lost my password" to set a new one, or log in with a one-time code.'

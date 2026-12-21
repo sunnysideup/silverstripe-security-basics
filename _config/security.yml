@@ -9,29 +9,22 @@ SilverStripe\Control\Session:
 Name: security-basics-password-strength
 After: '#corepasswords'
 ---
-# In the case someone uses `new RulesPasswordValidator` instead of Injector, provide some safe defaults through config.
-# Test names will not be set however, as it is not configurable.
+# Silverstripe 6 checks passwords by entropy (EntropyPasswordValidator). That is stronger than character rules:
+# "Password1!" has all four character types, but is rejected. In practice a random password needs about 14 characters.
+# We pin the values here, so a change in core defaults can not make the check weaker without a developer noticing.
+# Strength: 0 very weak, 1 weak, 2 medium, 3 strong, 4 very strong. Set to 3 in your project for a stricter check.
 SilverStripe\Security\Validation\PasswordValidator:
+  # no reuse of the last 6 passwords
   historic_count: 6
-SilverStripe\Security\Validation\RulesPasswordValidator:
-  min_length: 10
-  min_test_score: 3
-# Set strength tests and requirements in line with NZISM.
-# Silverstripe 6 validates passwords by entropy out of the box (EntropyPasswordValidator).
-# We use the rules based validator instead, so the NZISM style rules stay explicit.
+SilverStripe\Security\Validation\EntropyPasswordValidator:
+  password_strength: 2
 # Injector is used by default for Member password validation
 SilverStripe\Core\Injector\Injector:
   SilverStripe\Security\Validation\PasswordValidator:
-    class: SilverStripe\Security\Validation\RulesPasswordValidator
+    # core sets this too: Injector does not merge, it replaces the whole entry, so the class must be repeated
+    class: SilverStripe\Security\Validation\EntropyPasswordValidator
     properties:
-      MinLength: 10
-      MinTestScore: 3
       HistoricCount: 6
-      TestNames:
-        - lowercase
-        - uppercase
-        - digits
-        - punctuation
 
 ---
 Name: security-basics-force-ssl

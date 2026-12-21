@@ -304,7 +304,7 @@ class StalePasswordCleaner
                 DB::get_conn()->transactionEnd();
             } catch (\Throwable $throwable) {
                 DB::get_conn()->transactionRollback();
-                $this->messages[] = 'Could not clear a batch of passwords: ' . $throwable->getMessage();
+                $this->messages[] = 'Could not clear a batch of passwords (' . $throwable::class . '). Nothing was changed for that batch.';
             }
         }
     }

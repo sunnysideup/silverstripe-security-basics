@@ -4,12 +4,12 @@ Sensible security defaults for Silverstripe sites. Install it and most of it wor
 
 | What | Where |
 |---|---|
-| Stronger password rules (NZISM-style), forced SSL on live and test, secure session cookie | `_config/security.yml` |
+| Password strength check (entropy, no reuse of the last 6), forced SSL on live and test, secure session cookie | `_config/security.yml` |
 | Bcrypt cost 12 for new hashes, old hashes upgraded when someone logs in | `BlowfishRehashEncryptor`, `_config/stale-passwords.yml` |
 | Removes weak and stale password hashes (so a stolen database is less useful) | `StalePasswordCleaner`, `StalePasswordsMemberExtension` |
 | Every login attempt recorded | `_config/login-recording.yml` |
 | Removes leftover "Default Admin" members on dev/build | `DefaultAdminCleaner`, `CleanDefaultAdminMemberExtension` |
-| Gate for non-live sites (`SS_ALLOW_AS_DEV_SITE`) and environment checks for MFA / hybrid sessions | `_config.php` |
+| Gate for non-live sites (`SS_ALLOW_AS_DEV_SITE`, `SS_TRUSTED_PROXY_IPS`) and environment checks for MFA / hybrid sessions | `_config.php`, `DevSiteGate` |
 | Security headers and CSP defaults (needs `firesphere/cspheaders`) | `_config/csp.yml` |
 
 ## Documentation

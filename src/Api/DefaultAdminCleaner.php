@@ -16,6 +16,10 @@ use SilverStripe\Security\Member;
  * Deletes old "Default Admin" members (the current default admin, from SS_DEFAULT_ADMIN_*, is kept).
  * A database copied from another environment can hold default admins with a different username and password.
  *
+ * A default admin is recognised by all three of: the first name core gives it, membership of the administrators
+ * group and no stored password (it logs in with the .env credentials). That way a visitor who edits their own
+ * first name to "Default Admin" can not get their account (or anyone else's) removed.
+ *
  * Runs automatically:
  * - on dev/build, via CleanDefaultAdminMemberExtension (live deployments run dev/build);
  * - on every flush from the command line (Flushable).
@@ -55,7 +59,11 @@ class DefaultAdminCleaner implements Flushable
         $excludeId = $currentDefaultAdmin instanceof Member ? $currentDefaultAdmin->ID : 0;
 
         $count = 0;
-        foreach (Member::get()->filter(['FirstName' => ['Default Admin', 'DefaultAdmin']])->exclude(['ID' => $excludeId]) as $member) {
+        $admins = Member::get()
+            ->filter(['FirstName' => ['Default Admin', 'DefaultAdmin'], 'Groups.Code' => 'administrators'])
+            ->where('COALESCE("Member"."Password", \'\') = \'\'')
+            ->exclude(['ID' => $excludeId]);
+        foreach ($admins as $member) {
             $member->delete();
             ++$count;
         }

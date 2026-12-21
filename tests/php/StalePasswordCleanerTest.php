@@ -101,6 +101,28 @@ class StalePasswordCleanerTest extends SapphireTest
         $this->assertStringStartsWith('$2y$12$', $this->password($id));
     }
 
+    public function testPasswordHistoryCheckDoesNotReplaceCurrentPassword(): void
+    {
+        $encryptor = PasswordEncryptor::create_for_algorithm('blowfish');
+
+        // the member's current password, at the current cost
+        $currentSalt = $encryptor->salt('made-up-Current-1!');
+        $currentHash = $encryptor->encrypt('made-up-Current-1!', $currentSalt);
+        $id = $this->insertMember('history@example.invalid', $currentHash, 'blowfish', '-1 month', $currentSalt);
+        $member = \SilverStripe\Security\Member::get_by_id($id);
+
+        // an old password, at the old (lower) cost, as found in the password history
+        PasswordEncryptor_Blowfish::set_cost(10);
+        $oldSalt = $encryptor->salt('made-up-Old-1!');
+        $oldHash = $encryptor->encrypt('made-up-Old-1!', $oldSalt);
+        PasswordEncryptor_Blowfish::set_cost(12);
+
+        // core passes the member in when it checks the history: the old password matches, but must not be stored
+        $this->assertTrue($encryptor->check($oldHash, 'made-up-Old-1!', $oldSalt, $member));
+        $this->assertSame($currentHash, $this->password($id));
+        $this->assertTrue($encryptor->check($currentHash, 'made-up-Current-1!', $currentSalt, $member));
+    }
+
     private function insertMember(string $email, string $password, string $algorithm, string $created, string $salt = 's'): int
     {
         $created = date('Y-m-d H:i:s', strtotime($created));
