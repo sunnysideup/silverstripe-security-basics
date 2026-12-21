@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sunnysideup\SecurityBasics\Api;
 
 use Exception;
-use SilverStripe\Control\Director;
+use SilverStripe\Core\Environment;
 use SilverStripe\Core\Flushable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DB;
@@ -27,7 +27,7 @@ class DefaultAdminCleaner implements Flushable
 
     public static function flush(bool $force = false): void
     {
-        if (! $force && ! Director::is_cli()) {
+        if (! $force && ! Environment::isCli()) {
             return;
         }
         if (self::$has_run) {

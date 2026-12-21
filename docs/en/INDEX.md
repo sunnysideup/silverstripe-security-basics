@@ -27,7 +27,8 @@ is stored in `LoginAttempt`. Those rows hold IP addresses, so delete old ones wi
   `['messages' => [...], 'counts' => [...]]`. Sites without a cron job do nothing: it runs on `dev/build` (not on dev
   environments, `run_on_dev_build`, default true). Sites with a daily task set `run_on_dev_build: false`.
 - Silverstripe 6: uses only SQL plus `Permission`, `PermissionRoleCode` and `Group`; the encryptor extends
-  `PasswordEncryptor_Blowfish`, which is the same in 6 (checked on the 6 branch, not run there).
+  `PasswordEncryptor_Blowfish`. Both extensions use the `onRequireDefaultRecords` hook (called `requireDefaultRecords` in
+  Silverstripe 5) and extend `SilverStripe\Core\Extension` (`DataExtension` is gone in 6).
 
 # Default admin clean-up
 
@@ -38,7 +39,10 @@ from another environment. It runs once per process and reports how many it remov
 
 # Security defaults (`_config/security.yml`)
 
-- Passwords: minimum length 10, strength score 3, lowercase + uppercase + digits + punctuation, no reuse of the last 6.
+- Passwords: minimum length 10, strength score 3 (3 of: lowercase, uppercase, digits, punctuation), no reuse of the last 6.
+  Silverstripe 6 checks password entropy by default (`EntropyPasswordValidator`). This module switches
+  `SilverStripe\Security\Validation\PasswordValidator` to `RulesPasswordValidator` so these rules stay in force.
+  Sites that prefer the entropy check can set `class` back in their own Injector config.
 - Forced SSL redirect on `live` and `test` (not on `dev`).
 - Session cookie is secure-only.
 
