@@ -1,0 +1,8 @@
+---
+Name: security-basics-admin-ajax
+Only:
+  classexists: 'SilverStripe\Admin\LeftAndMain'
+---
+SilverStripe\Admin\LeftAndMain:
+  extensions:
+    - Sunnysideup\SecurityBasics\Extensions\AdminAjaxPermissionFailureExtension

@@ -69,3 +69,12 @@ On the command line, `SS_SESSION_KEY` is also required and hybrid sessions are s
 # Tests
 
 `tests/php/StalePasswordCleanerTest.php` (needs a test database): `vendor/bin/phpunit vendor/sunnysideup/security-basics/tests/php`
+
+# Admin AJAX permission failures (`_config/admin-ajax.yml`)
+
+`AdminAjaxPermissionFailureExtension` (on `LeftAndMain`) stops a 500 error on every `ModelAdmin`. An AJAX request
+(`X-Requested-With: XMLHttpRequest` or `?ajax=1`) from someone who may not view the section, with an unknown model in the
+URL, used to end in `ModelAdmin::init(): Invalid Model class`. Core's `Security::permissionFailure()` answers AJAX with a
+403 and no redirect, and `ModelAdmin::init()` only skips its model check after a redirect. The extension now sends that
+same 403 (including the `X-Reauthenticate` header when it applies) before `init()` runs.
+Normal requests still redirect to the login form. Not fixed in core as of `silverstripe/admin` 3.3 (upstream issue 570).
